@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <!-- The mod's name in the game and in mod managers: letters, digits and _ only. -->
+    <AssemblyTitle Condition="'$(MSBuildProjectName)' == 'SilksongExtraDLC'">SilksongExtraDLC</AssemblyTitle>
+    <!-- major.minor.patch. Mod managers use it to tell builds apart, so raise it for every build that is handed out. -->
+    <Version>0.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+</Project>

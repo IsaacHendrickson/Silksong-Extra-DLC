@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Optional and not committed: sets SilksongPluginsFolder, so that a build also installs the mod. -->
+  <Import Condition="Exists('SilksongPath.props')" Project="SilksongPath.props" />
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- Processor architecture mismatch with PlayMaker's ConditionalExpression -->
+    <NoWarn>$(NoWarn);MSB3270</NoWarn>
+    <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)=/</PathMap>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="*.cs;Editor/**/*.cs" />
+    <PackageReference Include="BepInEx.Analyzers" Version="1.0.8" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" />
+    <PackageReference Include="HarmonyX" Version="2.9.0" />
+    <PackageReference Include="Hamunii.BepInEx.AutoPlugin" Version="2.0.1" PrivateAssets="all" />
+    <PackageReference Include="UnityEngine.Modules" Version="6000.0.50" IncludeAssets="compile" />
+    <PackageReference Include="Silksong.GameLibs" Version="1.2.0-silksong1.0.30000" PrivateAssets="all" />
+    <!-- The version Architect is built against, so any version that works for Architect works here. -->
+    <PackageReference Include="Silksong.ModMenu" Version="0.4.3" />
+  </ItemGroup>
+
+  <Target Name="PackageMod" AfterTargets="PostBuildEvent">
+    <ItemGroup>
+      <Binaries Include="$(TargetPath);$(TargetDir)$(TargetName).pdb" />
+      <!-- Everything Architect loads: rooms, items, quests and pictures -->
+      <ArchitectFiles Include="$(ProjectDir)Architect/**/*" Exclude="$(ProjectDir)Architect/**/.gitkeep" />
+    </ItemGroup>
+    <PropertyGroup>
+      <PackDir>$(ProjectDir)thunderstore/temp/plugins/</PackDir>
+      <InstallDir Condition="'$(SilksongPluginsFolder)' != '' And Exists('$(SilksongPluginsFolder)')">$(SilksongPluginsFolder)/IsaacHendrickson-$(AssemblyTitle)/</InstallDir>
+    </PropertyGroup>
+
+    <Copy Condition="'$(InstallDir)' != ''" SourceFiles="@(Binaries)" DestinationFolder="$(InstallDir)" />
+    <Copy Condition="'$(InstallDir)' != ''" SourceFiles="@(ArchitectFiles)" DestinationFolder="$(InstallDir)Architect/%(ArchitectFiles.RecursiveDir)" />
+
+    <!-- Mod managers only keep subfolders that are inside plugins/. -->
+    <RemoveDir Directories="$(ProjectDir)thunderstore/temp;$(ProjectDir)thunderstore/dist" />
+    <Copy SourceFiles="@(Binaries)" DestinationFolder="$(PackDir)" />
+    <Copy SourceFiles="@(ArchitectFiles)" DestinationFolder="$(PackDir)Architect/%(ArchitectFiles.RecursiveDir)" />
+    <Exec Command="dotnet tool restore" StandardOutputImportance="low" />
+    <Exec Command="dotnet tcli build --config-path &quot;$(ProjectDir)thunderstore/thunderstore.toml&quot; --package-name &quot;$(AssemblyTitle)&quot; --package-version $(Version)" />
+  </Target>
+</Project>

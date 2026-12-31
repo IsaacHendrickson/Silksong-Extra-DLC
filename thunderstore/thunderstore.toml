@@ -1,0 +1,28 @@
+[config]
+schemaVersion = "0.0.1"
+
+[package]
+namespace = "IsaacHendrickson"
+description = "New content for Hollow Knight: Silksong, with an in-game editor for changing it."
+websiteUrl = "https://github.com/IsaacHendrickson/Silksong-Extra-DLC"
+containsNsfwContent = false
+
+[package.dependencies]
+silksong_modding-BepInExPack_Silksong = "1.0.3"
+cometcake575-Architect = "3.52.14"
+
+[build]
+icon = "./icon.png"
+readme = "../README.md"
+outdir = "./dist"
+
+[[build.copy]]
+source = "./temp"
+target = "/"
+
+[publish]
+repository = "https://thunderstore.io"
+communities = [ "hollow-knight-silksong" ]
+
+[publish.categories]
+hollow-knight-silksong = [ "mods" ]
